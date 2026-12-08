@@ -1,5 +1,6 @@
+using System.Text.Json.Serialization;
+using FolklorZiri.Api.Services;
 using StackExchange.Redis;
-
 var builder = WebApplication.CreateBuilder(args);
 
 // Konekcija ka Redisu – jedna za celu aplikaciju (singleton)
@@ -7,7 +8,10 @@ var redisConn = builder.Configuration.GetConnectionString("Redis")!;
 builder.Services.AddSingleton<IConnectionMultiplexer>(
     ConnectionMultiplexer.Connect(redisConn));
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+builder.Services.AddScoped<FestivalService>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
