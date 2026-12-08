@@ -11,4 +11,10 @@ public static class Kljucevi
     public const string SeqKategorija = "seq:kategorija";
     public static string Kategorija(long id) => $"kategorija:{id}";
     public static string FestivalKategorije(long festivalId) => $"festival:{festivalId}:kategorije";
+
+    // Ansambli
+    public const string SeqAnsambl = "seq:ansambl";
+    public const string Ansambli = "ansambli";
+    public const string AnsambliPoNazivu = "ansambli:naziv";
+    public static string Ansambl(long id) => $"ansambl:{id}";
 }

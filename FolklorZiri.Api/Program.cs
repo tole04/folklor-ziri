@@ -14,6 +14,7 @@ builder.Services.AddControllers()
 
 builder.Services.AddScoped<FestivalService>();
 builder.Services.AddScoped<KategorijaService>();
+builder.Services.AddScoped<AnsamblService>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
