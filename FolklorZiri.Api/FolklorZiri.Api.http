@@ -1,0 +1,6 @@
+@FolklorZiri.Api_HostAddress = http://localhost:5189
+
+GET {{FolklorZiri.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
