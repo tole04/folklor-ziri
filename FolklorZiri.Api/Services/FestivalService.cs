@@ -78,11 +78,17 @@ public class FestivalService
     }
 
     // DELETE
+    // DELETE – briše festival i sve njegove kategorije
     public async Task<bool> ObrisiAsync(long id)
     {
+        RedisValue[] kategorije = await _db.SortedSetRangeByRankAsync(Kljucevi.FestivalKategorije(id));
+
         var tran = _db.CreateTransaction();
-        var obrisan = tran.KeyDeleteAsync(Kljucevi.Festival(id));      // DEL festival:{id}
-        _ = tran.SortedSetRemoveAsync(Kljucevi.Festivali, id);          // ZREM festivali {id}
+        var obrisan = tran.KeyDeleteAsync(Kljucevi.Festival(id));
+        _ = tran.SortedSetRemoveAsync(Kljucevi.Festivali, id);
+        _ = tran.KeyDeleteAsync(Kljucevi.FestivalKategorije(id));
+        foreach (var k in kategorije)
+            _ = tran.KeyDeleteAsync(Kljucevi.Kategorija((long)k));
         await tran.ExecuteAsync();
 
         return await obrisan;

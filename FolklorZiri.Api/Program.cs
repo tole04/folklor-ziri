@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using FolklorZiri.Api.Services;
 using StackExchange.Redis;
+using FolklorZiri.Api.Models;
 var builder = WebApplication.CreateBuilder(args);
 
 // Konekcija ka Redisu – jedna za celu aplikaciju (singleton)
@@ -12,6 +13,7 @@ builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 builder.Services.AddScoped<FestivalService>();
+builder.Services.AddScoped<KategorijaService>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -24,6 +26,19 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+// Hvata PoslovnaGreska i vraća lepu poruku umesto pucanja aplikacije
+app.Use(async (context, next) =>
+{
+    try
+    {
+        await next();
+    }
+    catch (PoslovnaGreska ex)
+    {
+        context.Response.StatusCode = ex.StatusKod;
+        await context.Response.WriteAsJsonAsync(new { greska = ex.Message });
+    }
+});
 app.MapControllers();
 
 // Test: da li aplikacija vidi Redis
