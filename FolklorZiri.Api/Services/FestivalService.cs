@@ -77,20 +77,30 @@ public class FestivalService
         return await PoIdAsync(id);
     }
 
-    // DELETE
-    // DELETE – briše festival i sve njegove kategorije
+    // DELETE – briše festival, njegove kategorije i sudije
     public async Task<bool> ObrisiAsync(long id)
     {
         RedisValue[] kategorije = await _db.SortedSetRangeByRankAsync(Kljucevi.FestivalKategorije(id));
+        RedisValue[] sudije = await _db.SetMembersAsync(Kljucevi.FestivalSudije(id));
 
         var tran = _db.CreateTransaction();
         var obrisan = tran.KeyDeleteAsync(Kljucevi.Festival(id));
         _ = tran.SortedSetRemoveAsync(Kljucevi.Festivali, id);
+
         _ = tran.KeyDeleteAsync(Kljucevi.FestivalKategorije(id));
         foreach (var k in kategorije)
             _ = tran.KeyDeleteAsync(Kljucevi.Kategorija((long)k));
-        await tran.ExecuteAsync();
 
+        _ = tran.KeyDeleteAsync(Kljucevi.FestivalSudije(id));
+        _ = tran.KeyDeleteAsync(Kljucevi.FestivalPredsednik(id));
+        foreach (var s in sudije)
+        {
+            _ = tran.KeyDeleteAsync(Kljucevi.Sudija((long)s));
+            _ = tran.KeyDeleteAsync(Kljucevi.SudijaKod((long)s));
+        }
+        // kodovi "kod:XXXXXX" ističu sami (TTL), a prijava ionako proverava da li sudija postoji
+
+        await tran.ExecuteAsync();
         return await obrisan;
     }
 
